@@ -7,6 +7,8 @@ S.endpoint||='https://mens-standard.acouvex-ai.workers.dev/api/chat';
 const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch{error='Browser storage is full or blocked. History is not being saved.'}};
 const chat=()=>S.chats.find(c=>c.id===S.current)||fresh();
 function fresh(module='general'){let c=S.chats.find(c=>!c.messages.length);if(!c){c={id:Date.now()+'',title:'New conversation',messages:[]};S.chats.unshift(c)}c.module=module;S.current=c.id;return c}
+// Shows **bold**, *italic*, bullets and headings from AI replies. Text nodes only, never innerHTML.
+function rich(d,text){d.append(...text.replace(/^[ \t]*[*-][ \t]+/gm,'• ').replace(/^#{1,6}[ \t]+(.+)$/gm,'**$1**').split(/(\*\*[^*\n]+\*\*|\*[^*\s](?:[^*\n]*[^*\s])?\*)/).map(p=>/^\*\*.+\*\*$/.test(p)?el('b',p.slice(2,-2)):/^\*.+\*$/.test(p)?el('em',p.slice(1,-1)):p))}
 function render(){
  const c=chat();save();
  $('#title').textContent=MODULES[c.module][0];
@@ -19,7 +21,7 @@ function render(){
  const log=$('#log');log.replaceChildren();
  if(!c.messages.length){const h=el('div','','hero');h.append(el('h1',"Men's Standard"),el('b','The Beast is listening.'),el('p','You are here to think, confront reality and make better decisions. No family privilege. No empty loyalty. No manipulation. No excuses. You will not receive automatic agreement. You will receive honest analysis.'),
   ...['Someone is exploiting my loyalty.','I am struggling financially.','I am being disrespected in my relationship.','I need to rebuild my life.','I am facing a difficult family situation.','I need to make a serious decision.'].map(t=>btn(t,()=>{$('#input').value=t;$('#input').focus()})));log.append(h)}
- for(const m of c.messages.slice(-100)){const d=el('div',m.text,'msg '+m.role);d.append(el('small',new Date(m.at).toLocaleString()),btn('Copy',e=>navigator.clipboard.writeText(m.text).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')));log.append(d)}
+ for(const m of c.messages.slice(-100)){const d=el('div','','msg '+m.role);m.role==='model'?rich(d,m.text):d.append(m.text);d.append(el('small',new Date(m.at).toLocaleString()),btn('Copy',e=>navigator.clipboard.writeText(m.text).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')));log.append(d)}
  if(busy===c.id)log.append(el('div','The Beast is thinking…','msg'));
  else{if(error)log.append(el('div',error,'msg'));if(c.messages.at(-1)?.role==='user')log.append(btn('Retry',()=>ask(c)))}
  log.scrollTop=c.messages.length?log.scrollHeight:0;
