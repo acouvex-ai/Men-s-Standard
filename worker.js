@@ -18,6 +18,17 @@ const OVERRIDE="Overrides the tone and the response format above: if the user de
 const system=(m,p)=>[BASE,(MODULES[m]||MODULES.general)[2],'Tone: '+(MODES[p]||MODES.standard),OVERRIDE].join('\n');
 const hits=new Map();let since=Date.now();
 
+// Crisis messages get this fixed reply. The model is not asked, so it also works when the Gemini quota is used up.
+const CRISIS=/suicid|kill(ing)? my ?self|end(ing)? (my life|it all)|tak(e|ing) my (own )?life|(want|going) to die|wish i (was|were) dead|can(no|['’])?t go on|(don['’]?t|do not) want to (live|be alive)|(hurt|harm)(ing)? my ?self|self[- ]?harm|better off (dead|without me)/i;
+const HELP=`I am taking this seriously. You matter, and I want you to be safe.
+
+**Are you safe right now? Are you thinking about ending your life?**
+
+Please speak to a person now:
+• **SADAG Suicide Crisis Helpline:** phone 0800 567 567
+• **Emergency:** phone 112 or 10111
+
+If you are in immediate danger, call 112 now. If you can, ask someone you trust to come and stay with you.`;
 export default{async fetch(req,env){
  const{GEMINI_API_KEY:KEY,GEMINI_MODEL:MODEL,ALLOWED_ORIGIN:ORIGIN}=env;
  const head={'Content-Type':'application/json','Access-Control-Allow-Origin':ORIGIN||'null','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -34,6 +45,7 @@ export default{async fetch(req,env){
   body=JSON.parse(raw);
   if(!Array.isArray(body.messages)||!body.messages.length||body.messages.length>30||!body.messages.every(m=>['user','model'].includes(m.role)&&typeof m.text==='string'&&m.text))throw 0}
  catch{return send(400,{error:'Invalid request'})}
+ if(CRISIS.test(body.messages.at(-1).text))return send(200,{reply:HELP});
  let data;
  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},signal:AbortSignal.timeout(55000),
    body:JSON.stringify({systemInstruction:{parts:[{text:system(body.module,body.mode)}]},contents:body.messages.map(m=>({role:m.role,parts:[{text:m.text}]}))})});
