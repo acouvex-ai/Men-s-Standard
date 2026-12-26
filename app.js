@@ -3,6 +3,7 @@ const el=(t,text,c)=>{const e=document.createElement(t);if(text)e.textContent=te
 const btn=(text,fn,c)=>{const b=el('button',text,c);b.type='button';b.onclick=fn;return b};
 let S={chats:[],current:null,mode:'standard',endpoint:'',smoke:true,beast:40,dark:0},busy=null,error='';
 try{Object.assign(S,JSON.parse(localStorage.getItem('ms'))||{})}catch{}
+S.endpoint||='https://mens-standard.acouvex-ai.workers.dev/api/chat';
 const save=()=>{try{localStorage.setItem('ms',JSON.stringify(S))}catch{error='Browser storage is full or blocked. History is not being saved.'}};
 const chat=()=>S.chats.find(c=>c.id===S.current)||fresh();
 function fresh(module='general'){let c=S.chats.find(c=>!c.messages.length);if(!c){c={id:Date.now()+'',title:'New conversation',messages:[]};S.chats.unshift(c)}c.module=module;S.current=c.id;return c}
