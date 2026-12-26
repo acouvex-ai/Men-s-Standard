@@ -20,6 +20,7 @@ function render(){
   btn('✕',()=>{if(confirm('Delete this conversation?')){S.chats=S.chats.filter(x=>x!==h);render()}}));return r}));
  const log=$('#log');log.replaceChildren();
  if(!c.messages.length){const h=el('div','','hero');h.append(el('h1',"Men's Standard"),el('b','The Beast is listening.'),el('p','You are here to think, confront reality and make better decisions. No family privilege. No empty loyalty. No manipulation. No excuses. You will not receive automatic agreement. You will receive honest analysis.'),
+  el('p','Not a crisis service. If you are in danger, phone 112, or SADAG on 0800 567 567. Your messages are processed by Google Gemini.'),
   ...['Someone is exploiting my loyalty.','I am struggling financially.','I am being disrespected in my relationship.','I need to rebuild my life.','I am facing a difficult family situation.','I need to make a serious decision.'].map(t=>btn(t,()=>{$('#input').value=t;$('#input').focus()})));log.append(h)}
  for(const m of c.messages.slice(-100)){const d=el('div','','msg '+m.role);m.role==='model'?rich(d,m.text):d.append(m.text);d.append(el('small',new Date(m.at).toLocaleString()),btn('Copy',e=>navigator.clipboard.writeText(m.text).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')));log.append(d)}
  if(busy===c.id)log.append(el('div','The Beast is thinking…','msg'));
